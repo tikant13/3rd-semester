@@ -1,11 +1,14 @@
-# ключи сервера — никогда не в git
-ssh_host_*_key
-ssh_host_*_key.pub
+# Ключи
+Key/
 
-# собранные программы
+# Сборка
+build/
+honeypot
 server
-test
-version
+*.o
 
-# база данных с паролями атакующих (появится скоро)
+# SQLite
 *.db
+*.db-shm
+*.db-wal
+*.db-journal
