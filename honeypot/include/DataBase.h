@@ -12,5 +12,5 @@ public:
     DataBase(const DataBase&) = delete;
     DataBase& operator=(const DataBase&) = delete;
 
-    bool saveAttempt(const char* username, const char* password, const char* client);
+    bool saveAttempt(const char* username, const char* password, const char* client, const char* ip);
 };

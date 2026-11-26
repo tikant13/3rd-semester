@@ -92,10 +92,24 @@ void SSHserver::handleClient(ssh_session session){
         std::cerr << "Не удалось получить сокет клиента" << std::endl;
         return;
     }
-    std::cout << fd << std::endl;
 
-    sockaddr_storage address{};
-    socklen_t addressLength = sizeof(address);
+    sockaddr_storage address{}; // сетевой адресс
+    socklen_t addressLength = sizeof(address); 
+
+    // узнаём сетевой адресс
+    int result = getpeername(fd, reinterpret_cast<sockaddr*>(&address), &addressLength); 
+    if (result != 0){
+        std::cerr << "Не удалось получить сетевой адрес"<<std::endl;
+        return;
+    }
+
+    char ip[NI_MAXHOST]{};
+
+    int resultIP = getnameinfo(reinterpret_cast<sockaddr*>(&address),addressLength,ip,sizeof(ip),nullptr,0,NI_NUMERICHOST);
+    if (resultIP != 0) {
+        std::cerr << "Ошибка c IP" << std::endl;
+        return;
+    }
 
     if(ssh_handle_key_exchange(session) != SSH_OK){ // обмен версиями и ключами
         std::cerr << "Проблемы с клиентом: " << ssh_get_error(session) << std::endl;
@@ -130,7 +144,7 @@ void SSHserver::handleClient(ssh_session session){
             if (user == nullptr || password == nullptr){
                 std::cout << "Ошибка в логине или пароле" << std::endl;
             } else {
-                if (database.saveAttempt (user, password, clientBanner) == true){
+                if (database.saveAttempt (user, password, clientBanner, ip) == true){
                     std::cout << "Попытка входа сохранена " << std::endl;
                 } else {
                     std::cout <<  "Ошибка при Сохранении БД " << std::endl;

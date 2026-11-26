@@ -34,8 +34,8 @@ DataBase::~DataBase(){
     }
 }
 
-bool DataBase::saveAttempt(const char* username, const char* password, const char* client){
-    const char* sql = "INSERT INTO attempts (time, username, password, client) " "VALUES (datetime('now'), ?, ?, ?);";
+bool DataBase::saveAttempt(const char* username, const char* password, const char* client, const char* ip){
+    const char* sql = "INSERT INTO attempts (time, username, password, client, ip) " "VALUES (datetime('now'), ?, ?, ?, ?);";
 
     sqlite3_stmt* stmt = nullptr;
 
@@ -58,6 +58,12 @@ bool DataBase::saveAttempt(const char* username, const char* password, const cha
 
     if (sqlite3_bind_text(stmt, 3, client, -1, SQLITE_TRANSIENT) != SQLITE_OK){
         std::cerr << "Ошибка при добавлении клиента " << std::endl; 
+        sqlite3_finalize(stmt);
+        return false;
+    }
+
+    if (sqlite3_bind_text(stmt, 4, ip, -1, SQLITE_TRANSIENT) != SQLITE_OK){
+        std::cerr << "Ошибка при ip клиента " << std::endl; 
         sqlite3_finalize(stmt);
         return false;
     }
