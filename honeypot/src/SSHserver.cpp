@@ -4,41 +4,37 @@
 #include "DataBase.h"
 #include <sys/socket.h>
 #include <netdb.h>
+#include <chrono>
 
 SSHserver::SSHserver(DataBase& db) : database(db){
     if(ssh_init() != SSH_OK){
-        std::cerr << "Ошибка инициализации libssh" << std::endl;
         throw std::runtime_error("Не удалось инициализировать libssh");
     }
 
-    bind = ssh_bind_new(); // дверь сервера: порт, ключ хоста, баннер
+    bind = ssh_bind_new(); // дверь сервера порт, ключ хоста, баннер
 
     if (bind == nullptr) {
-        std::cerr << "не удалось создать bind" << std::endl;
         ssh_finalize();
         throw std::runtime_error("Ошибка с bind");
     }
 
     // Задаём порт
-    if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_BINDPORT_STR, "2222") != SSH_OK) {
-        std::cerr << "ошибка порта: " << ssh_get_error(bind) << std::endl;
-        ssh_bind_free(bind); // деструктор
+    if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_BINDPORT_STR, "22") != SSH_OK) {
+        ssh_bind_free(bind); 
         ssh_finalize();
         throw std::runtime_error("Ошибка порта");
     }
 
     // Путь к секретному ключу сервера
     if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_HOSTKEY, "Key/ssh_host_ed25519_key") !=SSH_OK){
-        std::cerr << "ошибка ключа: " << ssh_get_error(bind) << std::endl;
-        ssh_bind_free(bind); // деструктор
+        ssh_bind_free(bind);
         ssh_finalize();
         throw std::runtime_error("Ошибка ключа");
     }
 
     // Баннер того как сервер представится клиенту 
     if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_BANNER, "OpenSSH_8.9p1 Ubuntu-3ubuntu0.10") !=SSH_OK){
-        std::cerr << "ошибка баннера: " << ssh_get_error(bind) << std::endl;
-        ssh_bind_free(bind); // деструктор
+        ssh_bind_free(bind);
         ssh_finalize();
         throw std::runtime_error("Ошибка банера");
     }
@@ -55,11 +51,10 @@ SSHserver::~SSHserver(){
 void SSHserver::run(){
     //Начинаем слушать порт
     if (ssh_bind_listen(bind) != SSH_OK){
-        std::cerr << "ошибка запуска сервера: " << ssh_get_error(bind) << std::endl;
         throw std::runtime_error("Ошибка запуска сервера");
     } 
 
-    std::cout << "Сервер слушает порт 2222" << std::endl;
+    std::cout << "Сервер слушает порт 22" << std::endl;
 
     while (true){
         ssh_session session = ssh_new(); // создаём новую сессию для клиента
@@ -74,7 +69,13 @@ void SSHserver::run(){
             continue;
         }
 
-        
+        // если клиент не пытается войти в течении 15 секунд, то отключаем
+        long timeout = 15;
+        if (ssh_options_set(session, SSH_OPTIONS_TIMEOUT, &timeout) != SSH_OK) {
+            std::cerr << "Ошибка установки тайм-аута: " << ssh_get_error(session) << std::endl;
+            ssh_free(session);
+            continue;
+        }
 
         SSHserver::handleClient(session);
 
@@ -85,6 +86,7 @@ void SSHserver::run(){
 
 // обслуживание одного клиента
 void SSHserver::handleClient(ssh_session session){ 
+    auto start = std::chrono::steady_clock::now();
 
     int fd = ssh_get_fd(session);
 
@@ -116,26 +118,32 @@ void SSHserver::handleClient(ssh_session session){
         return;
     }
 
-    const char* clientBanner = ssh_get_clientbanner(session); // записываем баннер клиента
+    const char* clientBanner = ssh_get_clientbanner(session);
     if (clientBanner != nullptr){
         std::cout << "Клиент: " << clientBanner << std::endl;
     } else {
         std::cout << "Нет версии клиента " << std::endl;
     }
-    // пока оставил только по паролю
-    ssh_set_auth_methods(session, SSH_AUTH_METHOD_PASSWORD | SSH_AUTH_METHOD_PUBLICKEY); // какие способы входа предлагать
-    int attempts = 6; // количество попыток
+    
+    ssh_set_auth_methods(session, SSH_AUTH_METHOD_PASSWORD | SSH_AUTH_METHOD_PUBLICKEY);
+    int attempts = 6; 
 
 
     //обработка сообщений одного клиента
     while (true){
-        ssh_message msg = ssh_message_get(session); // ждём и записываем сообщение
-        if (msg == nullptr){
+        if (std::chrono::steady_clock::now() - start >= std::chrono::seconds(60)) {
+            std::cout << "Время сессии истекло" << std::endl;
             break;
         }
 
-        int type = ssh_message_type(msg); // записываем тип
-        int subtype = ssh_message_subtype(msg); // записываем подтип
+        ssh_message msg = ssh_message_get(session); // ждём и записываем сообщение
+        if (msg == nullptr){
+            std::cout << "Клиент отключён или время ожидания истекло" << std::endl;
+            break;
+        }
+
+        int type = ssh_message_type(msg);
+        int subtype = ssh_message_subtype(msg);
         std::cout << "использует тип: " << type << "    использует подтип: " << subtype << std::endl;
 
         if (type == SSH_REQUEST_AUTH && subtype == SSH_AUTH_METHOD_PASSWORD){
@@ -153,13 +161,13 @@ void SSHserver::handleClient(ssh_session session){
             --attempts;
             if (attempts == 0){
                 ssh_message_reply_default(msg); // отвечаем по умолчанию (отказом)
-                ssh_message_free(msg); // освобождаем память
+                ssh_message_free(msg); 
                 break;
             }
         }
 
-        ssh_message_reply_default(msg); // отвечаем по умолчанию (отказом)
-        ssh_message_free(msg); // освобождаем память
+        ssh_message_reply_default(msg);
+        ssh_message_free(msg);
 
     }
 }

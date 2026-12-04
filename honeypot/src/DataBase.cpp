@@ -5,7 +5,6 @@
 
 DataBase::DataBase(){
     if (sqlite3_open("honeypot.db", &db) != SQLITE_OK){ // создаём/открываем базу данных
-        std::cerr <<"Ошибка открытия базы данных: "<< sqlite3_errmsg(db) << std::endl; // текст последней ошибки
         sqlite3_close(db);
         throw std::runtime_error("Не удалось открыть базу данных");
     }
