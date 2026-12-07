@@ -19,7 +19,7 @@ void Field::clear(){
     cells.clear();
 }
 
-// новая игра: все клетки закрыты, мин пока нет
+// новая игра, все клетки закрыты, мин пока нет
 void Field::reset(){
     clear();
     generated = false;

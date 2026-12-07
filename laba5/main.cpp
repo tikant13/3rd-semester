@@ -23,7 +23,7 @@ int readNumber(const string& text, int minValue, int maxValue){
     }
 }
 
-// Выбор уровня сложности: размер поля и количество мин
+// Выбор уровня сложности размер поля и количество мин
 void chooseLevel(int& width, int& height, int& mines){
     cout << "Уровни сложности:" << endl;
     cout << "1 - Новичок (9x9, 10 мин)" << endl;
@@ -49,7 +49,6 @@ void chooseLevel(int& width, int& height, int& mines){
         height = readNumber("Высота поля", 5, 20);
         mines = readNumber("Количество мин, 0 - случайное", 0, width * height - 1);
         if (mines == 0){
-            // случайно: от 10% до 25% клеток
             int minMines = width * height / 10;
             int maxMines = width * height / 4;
             mines = minMines + rand() % (maxMines - minMines + 1);
@@ -59,8 +58,7 @@ void chooseLevel(int& width, int& height, int& mines){
 
 // сколько мин и флагов или результат игры
 void updateTitle(sf::RenderWindow& window, const Field& field){
-    string title = "Сапёр | Мин: " + to_string(field.getMinesCount()) +
-                   " | Флагов: " + to_string(field.getFlagsCount());
+    string title = "Сапёр | Мин: " + to_string(field.getMinesCount()) + " | Флагов: " + to_string(field.getFlagsCount());
     if (field.isGameOver()){
         if (field.isWin()){
             title = "Сапёр | Победа! R - новая игра";
@@ -68,7 +66,6 @@ void updateTitle(sf::RenderWindow& window, const Field& field){
             title = "Сапёр | Проигрыш. R - новая игра";
         }
     }
-    // русские буквы в SFML нужно передавать через fromUtf8
     window.setTitle(sf::String::fromUtf8(title.begin(), title.end()));
 }
 
@@ -98,8 +95,7 @@ int main(){
 
     Field field(width, height, mines);
 
-    sf::RenderWindow window(sf::VideoMode({static_cast<unsigned int>(width * TILE),
-                                          static_cast<unsigned int>(height * TILE)}), "", sf::Style::Close);
+    sf::RenderWindow window(sf::VideoMode({static_cast<unsigned int>(width * TILE), static_cast<unsigned int>(height * TILE)}), "", sf::Style::Close);
     window.setFramerateLimit(60);
     updateTitle(window, field);
 
@@ -143,14 +139,13 @@ int main(){
             break;
         }
 
-        // рисуем поле: для каждой клетки вырезаем нужную картинку из текстуры
+        // рисуем поле для каждой клетки вырезаем нужную картинку из текстуры
         window.clear();
         for (int row = 0; row < field.getHeight(); ++row){
             for (int col = 0; col < field.getWidth(); ++col){
                 int tile = field.getTile(row, col);
                 sprite.setTextureRect(sf::IntRect({tile * TILE, 0}, {TILE, TILE}));
-                sprite.setPosition({static_cast<float>(col * TILE),
-                                    static_cast<float>(row * TILE)});
+                sprite.setPosition({static_cast<float>(col * TILE), static_cast<float>(row * TILE)});
                 window.draw(sprite);
             }
         }

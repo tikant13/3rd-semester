@@ -1,7 +1,5 @@
 #include "Cells.h"
 
-// ---------- Cells ----------
-
 Cells::Cells(bool mine, int around) : mine(mine), around(around){
 }
 
