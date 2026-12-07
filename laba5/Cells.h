@@ -1,11 +1,11 @@
 #pragma once
 
 // номера картинок в tiles.png
-const int TILE_EMPTY = 0;  // открытая пустая клетка, 1..8 - клетки с цифрами
-const int TILE_CLOSED = 9; // закрытая клетка
-const int TILE_FLAG = 10;  // флаг
-const int TILE_MINE = 11;  // мина
-const int TILE_BOOM = 12;  // мина, на которую нажал игрок
+const int TILE_EMPTY = 0;
+const int TILE_CLOSED = 9;
+const int TILE_FLAG = 10;
+const int TILE_MINE = 11;
+const int TILE_BOOM = 12;
 
 // Базовый класс клетки поля
 // а вид клетки (закрыта, с флагом, открыта) определяет производный класс
