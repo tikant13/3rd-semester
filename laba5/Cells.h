@@ -11,7 +11,7 @@ const int TILE_BOOM = 12;  // мина, на которую нажал игро�
 // а вид клетки (закрыта, с флагом, открыта) определяет производный класс
 class Cells {
 protected:
-    bool mine;  // есть ли под клеткой мина
+    bool mine; // есть ли под клеткой мина
     int around; // сколько мин в соседних клетках
 public:
     Cells(bool mine, int around);
@@ -25,8 +25,7 @@ public:
     virtual bool isFlagged() const;
 
     // Во что превращается клетка после нажатия кнопки мыши
-    // nullptr - клетка не меняется
-    virtual Cells* open() const;       // левая кнопка
+    virtual Cells* open() const; // левая кнопка
     virtual Cells* toggleFlag() const; // правая кнопка
 };
 
@@ -59,7 +58,7 @@ public:
 // Раскрытая клетка с цифрой
 class NumberCell : public Cells {
 public:
-    explicit NumberCell(int around);
+    NumberCell(int around);
     int getTile() const override;
     bool isOpened() const override;
 };
@@ -69,7 +68,7 @@ class MineCell : public Cells {
 private:
     bool exploded; // true - именно на эту мину нажал игрок
 public:
-    explicit MineCell(bool exploded);
+    MineCell(bool exploded);
     int getTile() const override;
     bool isOpened() const override;
 };
