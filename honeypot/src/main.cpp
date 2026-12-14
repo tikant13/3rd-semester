@@ -8,8 +8,8 @@ int main(){
         DataBase database;
         SSHserver server(database);
         server.run();
-    } catch (const std::exception& e) {
-        std::cerr << "Ошибка: " << e.what() << std::endl;
+    } catch (const std::exception& gg) {
+        std::cerr << "Ошибка: " << gg.what() << std::endl;
         return 1;
     }
 

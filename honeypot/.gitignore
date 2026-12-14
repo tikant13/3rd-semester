@@ -1,11 +1,19 @@
-# Ключи
+# SSH-ключи
 Key/
 
 # Сборка
 build/
-honeypot
-server
+build-*/
+/honeypot
+/honeypot_ui
 *.o
+
+# Qt Creator
+.qtcreator/
+*.user
+
+# PostgreSQL
+.pgpass
 
 # SQLite
 *.db

@@ -2,7 +2,6 @@
 
 #include <libssh/libssh.h>
 #include <libssh/server.h>
-#include <string>
 
 class DataBase;
 
@@ -11,7 +10,6 @@ private:
     ssh_bind bind = nullptr;
     DataBase& database;
     void handleClient(ssh_session session);
-    //запрещаем копирование
     SSHserver(const SSHserver&) = delete;
     SSHserver& operator=(const SSHserver&) = delete;
 public:

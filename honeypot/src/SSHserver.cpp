@@ -19,7 +19,7 @@ SSHserver::SSHserver(DataBase& db) : database(db){
     }
 
     // Задаём порт
-    if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_BINDPORT_STR, "22") != SSH_OK) {
+    if (ssh_bind_options_set(bind, SSH_BIND_OPTIONS_BINDPORT_STR, "2222") != SSH_OK) {
         ssh_bind_free(bind); 
         ssh_finalize();
         throw std::runtime_error("Ошибка порта");
@@ -54,7 +54,7 @@ void SSHserver::run(){
         throw std::runtime_error("Ошибка запуска сервера");
     } 
 
-    std::cout << "Сервер слушает порт 22" << std::endl;
+    std::cout << "Сервер слушает порт 2222" << std::endl;
 
     while (true){
         ssh_session session = ssh_new(); // создаём новую сессию для клиента

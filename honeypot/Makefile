@@ -1,6 +1,6 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
-LIBS = -lssh -lsqlite3
+LIBS = -lssh -lpqxx -lpq
 
 SRC = src/main.cpp src/SSHserver.cpp src/DataBase.cpp
 HEADERS = include/SSHserver.h include/DataBase.h
