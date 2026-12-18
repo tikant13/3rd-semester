@@ -6,18 +6,18 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1280</width>
-    <height>720</height>
+    <width>1100</width>
+    <height>660</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>800</width>
-    <height>600</height>
+    <height>480</height>
    </size>
   </property>
   <property name="windowTitle">
-   <string>SSH Honeypot</string>
+   <string>SSH Honeypot — Серверный журнал</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="layoutMain">
@@ -37,71 +37,57 @@
      <number>15</number>
     </property>
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout">
-      <item>
-       <spacer name="horizontalSpacer_2">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>388</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
+     <layout class="QHBoxLayout" name="headingLayout" stretch="1,0">
       <item>
        <widget class="QLabel" name="labelTitl">
+        <property name="text">
+         <string>Журнал попыток входа</string>
+        </property>
         <property name="font">
          <font>
-          <pointsize>18</pointsize>
+          <pointsize>17</pointsize>
           <bold>true</bold>
          </font>
         </property>
-        <property name="text">
-         <string>Журнал попыток входа</string>
+        <property name="alignment">
+         <set>Qt::AlignLeft|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
       <item>
-       <spacer name="horizontalSpacer_3">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
+       <widget class="QPushButton" name="buttonStat">
+        <property name="text">
+         <string>Статистика по IP</string>
         </property>
-        <property name="sizeHint" stdset="0">
+        <property name="maximumSize">
          <size>
-          <width>388</width>
-          <height>20</height>
+          <width>190</width>
+          <height>16777215</height>
          </size>
         </property>
-       </spacer>
+       </widget>
       </item>
      </layout>
     </item>
     <item>
-     <layout class="QHBoxLayout" name="Search">
+     <layout class="QHBoxLayout" name="filters">
       <item>
        <widget class="QLabel" name="labelIP">
-        <property name="font">
-         <font>
-          <pointsize>14</pointsize>
-         </font>
-        </property>
         <property name="text">
-         <string>IP-адрес: </string>
+         <string>IP-адрес</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QLineEdit" name="lineIp">
-        <property name="font">
-         <font>
-          <pointsize>14</pointsize>
-         </font>
-        </property>
         <property name="placeholderText">
-         <string>Введите IP-адрес</string>
+         <string>IPv4 или IPv6</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+        <property name="maxLength">
+         <number>64</number>
         </property>
        </widget>
       </item>
@@ -131,23 +117,26 @@
     <item>
      <widget class="QTableWidget" name="tableAttempts">
       <property name="editTriggers">
-       <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+       <set>QAbstractItemView::NoEditTriggers</set>
       </property>
       <property name="alternatingRowColors">
-       <bool>false</bool>
+       <bool>true</bool>
       </property>
       <property name="selectionMode">
-       <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+       <enum>QAbstractItemView::SingleSelection</enum>
       </property>
       <property name="selectionBehavior">
-       <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+       <enum>QAbstractItemView::SelectRows</enum>
       </property>
       <property name="columnCount">
-       <number>6</number>
+       <number>5</number>
+      </property>
+      <property name="wordWrap">
+       <bool>false</bool>
       </property>
       <column>
        <property name="text">
-        <string>ID</string>
+        <string>№</string>
        </property>
       </column>
       <column>
@@ -158,11 +147,6 @@
       <column>
        <property name="text">
         <string>Логин</string>
-       </property>
-      </column>
-      <column>
-       <property name="text">
-        <string>Пароль</string>
        </property>
       </column>
       <column>
@@ -182,59 +166,51 @@
       <item>
        <widget class="QLabel" name="labelCount">
         <property name="text">
-         <string>Всего записей: 0</string>
+         <string>Загрузка…</string>
         </property>
        </widget>
-      </item>
-      <item>
-       <spacer name="horizontalSpacer_4">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>200</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
       </item>
       <item>
        <widget class="QWidget" name="widgetPages" native="true">
         <property name="minimumSize">
          <size>
-          <width>250</width>
-          <height>35</height>
+          <width>0</width>
+          <height>32</height>
          </size>
         </property>
-       </widget>
-      </item>
-      <item>
-       <spacer name="horizontalSpacer">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>200</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
-      <item>
-       <widget class="QPushButton" name="buttonStat">
-        <property name="text">
-         <string>Статистика по IP</string>
-        </property>
+        <layout name="pagesLayout" class="QHBoxLayout">
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <property name="spacing">
+          <number>4</number>
+         </property>
+        </layout>
        </widget>
       </item>
      </layout>
     </item>
    </layout>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QStatusBar" name="statusbar" />
  </widget>
- <resources/>
- <connections/>
+ <tabstops>
+  <tabstop>lineIp</tabstop>
+  <tabstop>buttonSearch</tabstop>
+  <tabstop>buttonReset</tabstop>
+  <tabstop>buttonRefresh</tabstop>
+  <tabstop>buttonStat</tabstop>
+  <tabstop>tableAttempts</tabstop>
+ </tabstops>
+ <resources />
+ <connections />
 </ui>

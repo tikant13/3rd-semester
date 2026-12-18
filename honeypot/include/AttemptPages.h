@@ -7,7 +7,7 @@
 struct AttemptPages {
     static constexpr int pageSize = 500;
     int current = 1;
-    long long total = 0;
+    int total = 0;
     int maxId = 0;
     std::string ip;
     

@@ -2,18 +2,24 @@
 
 #include <libssh/libssh.h>
 #include <libssh/server.h>
+#include <string>
 
-class DataBase;
+class EventJournal;
 
 class SSHserver {
 private:
-    ssh_bind bind = nullptr;
-    DataBase& database;
+    ssh_bind listener = nullptr;
+    EventJournal& journal;
+    std::string address;
+
     void handleClient(ssh_session session);
+
     SSHserver(const SSHserver&) = delete;
     SSHserver& operator=(const SSHserver&) = delete;
+
 public:
-    explicit SSHserver (DataBase& db);
+    explicit SSHserver(EventJournal& log);
     ~SSHserver();
+
     void run();
 };

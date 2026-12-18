@@ -1,152 +1,130 @@
-#include <iostream>
 #include "DataBase.h"
+
+#include <iostream>
+#include <stdexcept>
 #include <string>
 
+// Подключение к локальной базе данных
 DataBase::DataBase() : db(
-    "host=127.0.0.1 "
-    "port=5432 "
-    "dbname=honeypot "
-    "user=honeypot_user "
-    "connect_timeout = 5 "
-){
-    const char* CreateTable =
-        "CREATE TABLE IF NOT EXISTS attemptsHoneypot ("
+          "host=127.0.0.1 "
+          "port=5432 "
+          "dbname=honeypot "
+          "user=honeypot_user "
+          "connect_timeout=5"
+          ){
+    const char* createUsersTable =
+        "CREATE TABLE IF NOT EXISTS public.usersHoneypot ("
         "id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "
-        "time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, "
-        "username TEXT, "
-        "password TEXT, "
-        "client TEXT, "
-        "ip INET "
+        "login TEXT NOT NULL UNIQUE, "
+        "password_hash TEXT NOT NULL "
         ");";
 
-    pqxx::work workDb(db); // начинаем работу с базой через подключение к ней
-    workDb.exec(CreateTable);
-    workDb.commit(); // сохраняем изменения
-    std::cout << "База данных успешно подключена" << std::endl;
-}
-
-bool DataBase::saveAttempt(const char* username, const char* password, const char* client, const char* ip) {
-    const char* sql = "INSERT INTO attemptsHoneypot (username, password, client, ip)"
-        "VALUES ($1, $2, $3, $4);";
-    
-    std::string clientText = "";
-    if (client != nullptr) {
-        clientText = client;
-    }
-
-    try {
-        pqxx::work workDb(db);
-        workDb.exec_params(sql, username, password, clientText, ip);
-        workDb.commit();
-        return true;
-    } catch (const std::exception& e) {
-        std::cerr << "Ошибка сохранения попытки входа: " << e.what() << std::endl;
-        return false;
-    }
-}
-
-// возращаем все записи из таблицы
-pqxx::result DataBase::getAttempts() {
     pqxx::work workDb(db);
 
-    pqxx::result result = workDb.exec(
-        "SELECT id, time, username, password, ip, client "
-        "FROM attemptsHoneypot "
-        "ORDER BY id; "
-    );
+    workDb.exec(createUsersTable);
+
+    // Ограничиваем количество администраторов
+    workDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_one_admin ON public.usersHoneypot ((1));");
+
     workDb.commit();
-    return result;
 }
 
-// находим записи с определённым ip адрессом
-pqxx::result DataBase::getAttemptsIp(const std::string& ip) {
+// Проверка наличия администратора
+bool DataBase::prepareAdminLogin()
+{
     pqxx::work workDb(db);
+
+    pqxx::result result = workDb.exec("SELECT EXISTS (SELECT 1 FROM public.usersHoneypot);");
+
+    workDb.commit();
+
+    return result[0][0].as<bool>();
+}
+
+// Регистрация администратора
+bool DataBase::addUser(const std::string& login, const std::string& hash)
+{
+    pqxx::work workDb(db);
+
     pqxx::result result = workDb.exec_params(
-        "SELECT id, time, username, password, ip, client "
-        "FROM attemptsHoneypot "
-        "WHERE ip = $1 "
-        "ORDER BY id;",
-        ip
-    );
+        "INSERT INTO public.usersHoneypot (login, password_hash) "
+        "VALUES ($1, $2) "
+        "ON CONFLICT DO NOTHING "
+        "RETURNING id;",
+        login, hash
+        );
+
     workDb.commit();
-    return result;
+
+    return !result.empty();
 }
 
-// роиск попыток входа по ip
-pqxx::result DataBase::getIpStat() {
+// Получение хеша пароля администратора
+std::optional<std::string> DataBase::getUserHash(const std::string& login)
+{
     pqxx::work workDb(db);
+
+    pqxx::result result = workDb.exec_params(
+        "SELECT password_hash FROM public.usersHoneypot WHERE login = $1;",
+        login
+        );
+
+    workDb.commit();
+
+    if (result.empty()) {
+        return std::nullopt;
+    }
+
+    return result[0][0].as<std::string>();
+}
+
+// Подключение к серверной базе данных
+EventJournal::EventJournal() : db(
+          "host=/var/run/postgresql "
+          "port=5432 "
+          "dbname=honeypot "
+          "user=hp_agent "
+          "connect_timeout=5"
+          ){
+    pqxx::work workDb(db);
+
+    workDb.exec("SET statement_timeout = '5s';");
+    workDb.exec("SET lock_timeout = '2s';");
+
+    // Проверяем наличие необходимых прав
     pqxx::result result = workDb.exec(
-        "SELECT ip, COUNT(*) AS attempts_count "
-        "FROM attemptsHoneypot "
-        "GROUP BY ip "
-        "ORDER BY attempts_count DESC;"
-    );
-    workDb.commit();
-    return result;
-}
+        "SELECT current_user = 'hp_agent' "
+        "AND current_database() = 'honeypot' "
+        "AND has_schema_privilege('hp', 'USAGE') "
+        "AND has_column_privilege('hp.attempts', 'username', 'INSERT') "
+        "AND has_column_privilege('hp.attempts', 'client', 'INSERT') "
+        "AND has_column_privilege('hp.attempts', 'ip', 'INSERT') "
+        "AND NOT has_column_privilege('hp.attempts', 'id', 'INSERT') "
+        "AND NOT has_column_privilege('hp.attempts', 'time', 'INSERT') "
+        "AND NOT has_any_column_privilege('hp.attempts', 'SELECT') "
+        "AND NOT has_any_column_privilege('hp.attempts', 'UPDATE') "
+        "AND NOT has_table_privilege('hp.attempts', 'DELETE, TRUNCATE');"
+        );
 
-// Получение информации о страницах
-AttemptPages DataBase::getAttemptPages(const std::string& ip) {
-    AttemptPages pages;
-    pqxx::work workDb(db);
-    pqxx::result result;
-
-    if (ip.empty()) {
-        result = workDb.exec(
-            "SELECT COUNT(*), COALESCE(MAX(id), 0) "
-            "FROM attemptsHoneypot;"
-            );
-    } else {
-        result = workDb.exec_params(
-            "SELECT COUNT(*), COALESCE(MAX(id), 0) "
-            "FROM attemptsHoneypot "
-            "WHERE ip = $1;",
-            ip
-            );
-    }
-
-    pages.total = result[0][0].as<int>();
-    pages.maxId = result[0][1].as<int>();
-    pages.ip = ip;
-    workDb.commit();
-
-    return pages;
-}
-
-// Получение записей определённой страницы
-pqxx::result DataBase::getAttempts(const AttemptPages& pages) {
-    pqxx::work workDb(db);
-    pqxx::result result;
-
-    if (pages.ip.empty()) {
-        result = workDb.exec_params(
-            "SELECT id, "
-            "to_char(time, 'DD.MM.YYYY HH24:MI:SS') AS formatted_time, "
-            "username, password, ip, client "
-            "FROM attemptsHoneypot "
-            "WHERE id <= $1 "
-            "ORDER BY time DESC, id DESC "
-            "LIMIT $2 OFFSET $3;",
-            pages.maxId,
-            pages.pageSize,
-            pages.offset()
-            );
-    } else {
-        result = workDb.exec_params(
-            "SELECT id, "
-            "to_char(time, 'DD.MM.YYYY HH24:MI:SS') AS formatted_time, "
-            "username, password, ip, client "
-            "FROM attemptsHoneypot "
-            "WHERE id <= $1 AND ip = $2 "
-            "ORDER BY time DESC, id DESC "
-            "LIMIT $3 OFFSET $4;",
-            pages.maxId,
-            pages.ip,
-            pages.pageSize,
-            pages.offset()
-            );
+    if (result.empty() || !result[0][0].as<bool>()) {
+        throw std::runtime_error("Недостаточные или избыточные права пользователя БД");
     }
 
     workDb.commit();
-    return result;
+
+    std::cout << "Серверная база данных подключена" << std::endl;
+}
+
+// Сохранение метаданных события
+void EventJournal::record(const std::string& username, const std::string& client, const std::string& ip)
+{
+    pqxx::work workDb(db);
+
+    workDb.exec_params(
+        "INSERT INTO hp.attempts (username, client, ip) "
+        "VALUES (NULLIF($1::text, ''), NULLIF($2::text, ''), $3::inet);",
+        username, client, ip
+        );
+
+    workDb.commit();
 }

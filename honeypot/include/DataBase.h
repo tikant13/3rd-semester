@@ -1,25 +1,29 @@
-#pragma once
 #include <pqxx/pqxx>
+#include <optional>
 #include <string>
-#include "AttemptPages.h"
 
+// Учётная запись администратора на пк
 class DataBase {
-private:
-    pqxx::connection db;
 public:
     DataBase();
-    ~DataBase() = default;
-    pqxx::result getAttempts();
-
-    // запрещаем копирование
     DataBase(const DataBase&) = delete;
     DataBase& operator=(const DataBase&) = delete;
 
-    bool saveAttempt(const char* username, const char* password, const char* client, const char* ip);
-    pqxx::result getAttemptsIp(const std::string& ip);
-    pqxx::result getIpStat();
-    // Получение информации о страницах
-    AttemptPages getAttemptPages(const std::string& ip);
-    // Получение записей определённой страницы
-    pqxx::result getAttempts(const AttemptPages& pages);
+    bool addUser(const std::string& login, const std::string& hash);
+    bool prepareAdminLogin();
+    std::optional<std::string> getUserHash(const std::string& login);
+private:
+    pqxx::connection db;
+};
+
+// Журнал событий на VPS
+class EventJournal {
+public:
+    EventJournal();
+    EventJournal(const EventJournal&) = delete;
+    EventJournal& operator=(const EventJournal&) = delete;
+
+    void record(const std::string& username, const std::string& client, const std::string& ip);
+private:
+    pqxx::connection db;
 };
