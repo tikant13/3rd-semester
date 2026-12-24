@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>RaceBenchmarks-20261224-183311</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Ubuntu 26.04.1 LTS (Resolute Raccoon)
+AMD Ryzen 7 7435H, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 10.0.116
+  [Host] : .NET 10.0.16 (10.0.1626.57010), X64 RyuJIT AVX2
+</code></pre>
+<pre><code>Job=InProcess  Toolchain=InProcessEmitToolchain  IterationCount=5  
+IterationTime=250ms  WarmupCount=2  
+</code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th>
+</tr>
+</thead><tbody><tr><td>Mutex</td><td>160.80 &mu;s</td><td>13.774 &mu;s</td><td>3.577 &mu;s</td><td>1.00</td><td>0.03</td>
+</tr><tr><td>Semaphore</td><td>432.62 &mu;s</td><td>18.223 &mu;s</td><td>4.733 &mu;s</td><td>2.69</td><td>0.06</td>
+</tr><tr><td>Barrier</td><td>5,828.75 &mu;s</td><td>321.992 &mu;s</td><td>83.620 &mu;s</td><td>36.26</td><td>0.87</td>
+</tr><tr><td>SpinLock</td><td>492.38 &mu;s</td><td>13.615 &mu;s</td><td>3.536 &mu;s</td><td>3.06</td><td>0.06</td>
+</tr><tr><td>SpinWait</td><td>95.85 &mu;s</td><td>6.810 &mu;s</td><td>1.054 &mu;s</td><td>0.60</td><td>0.01</td>
+</tr><tr><td>Monitor</td><td>423.73 &mu;s</td><td>11.367 &mu;s</td><td>2.952 &mu;s</td><td>2.64</td><td>0.06</td>
+</tr></tbody></table>
+</body>
+</html>

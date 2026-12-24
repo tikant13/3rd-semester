@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework Condition="$(NETCoreSdkVersion.StartsWith('8.'))">net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+  </ItemGroup>
+  <Target Name="BuildNative" AfterTargets="Build">
+    <Exec Condition="'$(OS)' == 'Windows_NT'"
+          Command="g++ -std=c++17 -O2 -pthread -shared native.cpp ../test.cpp -o &quot;$(TargetDir)race_native.dll&quot;" />
+    <Exec Condition="'$(OS)' != 'Windows_NT'"
+          Command="g++ -std=c++17 -O2 -pthread -fPIC -shared native.cpp ../test.cpp -o &quot;$(TargetDir)librace_native.so&quot;" />
+  </Target>
+</Project>
